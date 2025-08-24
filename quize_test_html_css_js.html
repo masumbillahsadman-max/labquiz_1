@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Application</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f2f2f2; }
+    header { background: #4CAF50; color: white; padding: 1rem; text-align: center; }
+    main { padding: 1rem; max-width: 900px; margin: auto; }
+    .question { background: white; padding: 1rem; margin-bottom: 1rem; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .question h3 { margin-top: 0; }
+    .options label { display: block; margin: 0.5rem 0; cursor: pointer; }
+    .options input[type="radio"] { cursor: pointer; }
+    .btn { padding: 0.5rem 1rem; border: none; border-radius: 5px; cursor: pointer; margin: 0.5rem; }
+    .btn-primary { background: #4CAF50; color: white; }
+    .btn-secondary { background: #ccc; }
+    .btn-retake { 
+      background: #2196F3; 
+      color: white; 
+      font-weight: bold; 
+      padding: 0.75rem 1.5rem; 
+      font-size: 16px; 
+    }
+    .btn-select { 
+      background: #4CAF50; 
+      color: white; 
+      font-size: 18px; 
+      padding: 1rem 2rem; 
+      margin: 1rem; 
+    }
+    .correct { color: green; font-weight: bold; }
+    .wrong { color: red; font-weight: bold; }
+    #resultSection { 
+      background: white; 
+      padding: 1rem; 
+      margin-bottom: 1rem; 
+      border-radius: 8px; 
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+      display: none; 
+      text-align: center;
+    }
+    #resultText { font-size: 20px; font-weight: bold; margin-bottom: 1rem; }
+    #feedbackText { font-size: 16px; margin-bottom: 1rem; }
+    #timer { font-size: 18px; color: #333; margin-bottom: 1rem; text-align: center; }
+    #subjectSelection { text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Quiz Application</h1>
+  </header>
+  <main>
+    <div id="subjectSelection">
+      <h2>Select a Subject</h2>
+      <button type="button" class="btn btn-select" onclick="startQuiz('SPL')">SPL (Structured Programming Language)</button>
+      <button type="button" class="btn btn-select" onclick="startQuiz('EEC')">EEC (Electrical and Electronic Circuits)</button>
+    </div>
+    <div id="quizContent" style="display: none;">
+      <div id="timer">Time Remaining: 15:00</div>
+      <div id="resultSection">
+        <div id="resultText"></div>
+        <div id="feedbackText"></div>
+        <button type="button" class="btn btn-retake" onclick="retakeTest()">Retake Test</button>
+      </div>
+      <form id="quizForm"></form>
+      <div style="text-align:center;">
+        <button type="button" class="btn btn-primary" onclick="submitQuiz()">Submit Quiz</button>
+        <button type="button" class="btn btn-secondary" onclick="resetQuiz()">Reset</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const splQuestions = [
+      {q:"What is structured programming?",options:["A) A programming paradigm emphasizing goto statements","B) A method focusing solely on memory management","C) A way of organizing code into labels and jumps","D) A programming approach emphasizing clarity, hierarchy, and modularity"],answer:3},
+      {q:"What are the advantages of structured programming?",options:["A) Encourages the use of global variables","B) Promotes unpredictable execution flow","C) Increases code readability and debugging","D) Focuses only on memory optimization"],answer:2},
+      {q:"What is the-difference between high-level and low-level languages?",options:["A) High-level languages are machine-dependent","B) Low-level languages are easier for humans to understand","C) High-level languages are closer to natural language, low-level closer to machine","D) Both are the same"],answer:2},
+      {q:"What are tokens in C?",options:["A) Smallest unit of a program","B) Memory blocks","C) Keywords only","D) Input values"],answer:0},
+      {q:"Which of these is a keyword in C?",options:["A) main","B) int","C) printf","D) include"],answer:1},
+      {q:"Which of these is a constant in C?",options:["A) 10","B) x","C) sum","D) scanf"],answer:0},
+      {q:"Which operator is used for modulus?",options:["A) %","B) /","C) *","D) //"],answer:0},
+      {q:"Which loop is guaranteed to execute at least once?",options:["A) for","B) while","C) do-while","D) none"],answer:2},
+      {q:"Which storage class has the longest lifetime?",options:["A) auto","B) static","C) register","D) extern"],answer:3},
+      {q:"Which symbol is used for pointer declaration?",options:["A) *","B) &","C) #","D) %"],answer:0},
+      {q:"What is the default return type of a function in C?",options:["A) void","B) int","C) float","D) char"],answer:1},
+      {q:"Which function is used to output text in C?",options:["A) scanf","B) cin","C) printf","D) cout"],answer:2},
+      {q:"Which header file is required for printf()?",options:["A) stdio.h","B) conio.h","C) iostream","D) math.h"],answer:0},
+      {q:"Which operator is used for logical AND?",options:["A) &&","B) ||","C) &","D) !"],answer:0},
+      {q:"Which operator is used for increment?",options:["A) ++","B) --","C) +=","D) ^"],answer:0},
+      {q:"Which function is used to read a string in C?",options:["A) gets()","B) scanf()","C) read()","D) input()"],answer:0},
+      {q:"Which array index starts in C?",options:["A) 0","B) 1","C) -1","D) Any"],answer:0},
+      {q:"Which operator is used for ternary operation?",options:["A) ?:","B) ::","C) ?=","D) <>"],answer:0},
+      {q:"Which keyword is used to define a constant in C?",options:["A) const","B) constant","C) #define","D) fixed"],answer:0},
+      {q:"Which of these is a loop control statement?",options:["A) break","B) continue","C) goto","D) all of these"],answer:3},
+      {q:"Which is not a valid storage class?",options:["A) auto","B) static","C) public","D) register"],answer:2},
+      {q:"Which of these is not a valid data type in C?",options:["A) int","B) real","C) float","D) char"],answer:1},
+      {q:"Which of these is a bitwise operator?",options:["A) &","B) &&","C) ||","D) !"],answer:0},
+      {q:"What is the size of int in C (32-bit system)?",options:["A) 2 bytes","B) 4 bytes","C) 8 bytes","D) 1 byte"],answer:1},
+      {q:"Which function is used to find power in C?",options:["A) pow()","B) power()","C) exp()","D) sqrt()"],answer:0},
+      {q:"Which keyword is used to return a value from a function?",options:["A) return","B) break","C) continue","D) exit"],answer:0},
+      {q:"Which loop is entry-controlled?",options:["A) while","B) do-while","C) both","D) none"],answer:0},
+      {q:"Which of these is a relational operator?",options:["A) =","B) ==","C) :=","D) equals"],answer:1},
+      {q:"Which operator is used for bitwise OR?",options:["A) |","B) ||","C) or","D) +"],answer:0},
+      {q:"Which function is used to calculate square root?",options:["A) sqrt()","B) pow()","C) root()","D) sqr()"],answer:0},
+      {q:"Which function is used to get input in C?",options:["A) scanf()","B) cin","C) gets()","D) input()"],answer:0},
+      {q:"Which is a user-defined data type in C?",options:["A) struct","B) int","C) float","D) char"],answer:0},
+      {q:"Which symbol is used to access structure members?",options:["A) .","B) ->","C) both","D) :"],answer:2},
+      {q:"Which keyword is used to declare a pointer?",options:["A) *","B) &","C) ptr","D) ref"],answer:0},
+      {q:"Which of these denotes address-of operator?",options:["A) &","B) *","C) @","D) %"],answer:0},
+      {q:"Which function terminates program execution?",options:["A) exit()","B) break","C) continue","D) end"],answer:0},
+      {q:"Which keyword is used for decision-making in C?",options:["A) if","B) switch","C) both","D) goto"],answer:2},
+      {q:"Which loop is best for known iterations?",options:["A) for","B) while","C) do-while","D) goto"],answer:0},
+      {q:"Which keyword is used to define constants at compile time?",options:["A) #define","B) const","C) static","D) fixed"],answer:0},
+      {q:"Which function is used to allocate memory?",options:["A) malloc()","B) calloc()","C) both","D) alloc()"],answer:2},
+      {q:"Which function is used to free memory?",options:["A) free()","B) delete()","C) dispose()","D) clear()"],answer:0},
+      {q:"Which function is used to copy strings?",options:["A) strcpy()","B) strncpy()","C) both","D) copy()"],answer:2},
+      {q:"Which function finds string length?",options:["A) strlen()","B) size()","C) count()","D) length()"],answer:0},
+      {q:"Which function compares strings?",options:["A) strcmp()","B) compare()","C) equals()","D) strcomp()"],answer:0},
+      {q:"Which operator is used for assignment?",options:["A) =","B) ==","C) :=","D) equals"],answer:0},
+      {q:"Which function generates random numbers?",options:["A) rand()","B) random()","C) srand()","D) rnd()"],answer:0},
+      {q:"Which keyword defines an array?",options:["A) []","B) array","C) {}","D) dim"],answer:0},
+      {q:"Which loop is executed when condition is true?",options:["A) while","B) for","C) do-while","D) all"],answer:3},
+      {q:"Which header file is needed for string functions?",options:["A) string.h","B) strings.h","C) stdio.h","D) conio.h"],answer:0},
+      {q:"Which operator is used for division?",options:["A) /","B) %","C) div","D) :"],answer:0},
+      {q:"Which keyword is used for infinite loop?",options:["A) while(1)","B) for(;;)","C) both","D) none"],answer:2},
+      {q:"Which function is used to print characters?",options:["A) putchar()","B) getchar()","C) print()","D) output()"],answer:0},
+      {q:"Which function is used to read characters?",options:["A) getchar()","B) getch()","C) both","D) read()"],answer:2},
+      {q:"Which keyword is used for enumeration?",options:["A) enum","B) enumerate","C) list","D) type"],answer:0},
+      {q:"Which keyword is used to create a new type name?",options:["A) typedef","B) alias","C) new","D) rename"],answer:0},
+      {q:"Which function is used to open files?",options:["A) fopen()","B) open()","C) fileopen()","D) ffile()"],answer:0},
+      {q:"Which function is used to close files?",options:["A) fclose()","B) close()","C) fileclose()","D) endfile()"],answer:0},
+      {q:"Which function is used to read from file?",options:["A) fscanf()","B) fread()","C) both","D) input()"],answer:2},
+      {q:"Which function is used to write to file?",options:["A) fprintf()","B) fwrite()","C) both","D) output()"],answer:2},
+      {q:"Which header file is required for mathematical functions like sin()?",options:["A) math.h","B) stdio.h","C) stdlib.h","D) string.h"],answer:0}
+    ];
+
+    const eecQuestions = [
+      {q:"What is an AC Generator?",options:["A) Converts electrical energy to mechanical energy","B) Converts mechanical energy to alternating electrical energy","C) Stores electrical energy","D) Converts DC to AC"],answer:1},
+      {q:"What is Frequency in an AC waveform?",options:["A) Time taken for one cycle","B) Maximum value of the waveform","C) Number of cycles per second","D) Phase difference"],answer:2},
+      {q:"What does Phase represent in AC signals?",options:["A) Maximum voltage","B) Angular displacement between two quantities","C) Time period of the cycle","D) Average value"],answer:1},
+      {q:"What is the Time Period of an AC waveform?",options:["A) Number of cycles per second","B) Time taken for one full cycle","C) Maximum amplitude","D) Phase angle"],answer:1},
+      {q:"What is Amplitude in an AC waveform?",options:["A) Time for one cycle","B) Number of cycles","C) Maximum value of current or voltage","D) Average value"],answer:2},
+      {q:"What is a Cycle in an AC waveform?",options:["A) Half of the waveform","B) Complete set of positive and negative values","C) Maximum peak value","D) Time period"],answer:1},
+      {q:"What is the Average value of AC?",options:["A) Maximum value over a cycle","B) Arithmetic mean over a half cycle","C) RMS value","D) Peak inverse voltage"],answer:1},
+      {q:"What is Reactance?",options:["A) Total opposition to AC","B) Opposition by inductors or capacitors to AC","C) Resistance in DC circuits","D) Power factor"],answer:1},
+      {q:"What is Impedance in an AC circuit?",options:["A) Resistance only","B) Total opposition including resistance and reactance","C) Capacitive reactance only","D) Inductive reactance only"],answer:1},
+      {q:"What is Power Factor?",options:["A) Ratio of RMS to average value","B) Cosine of phase angle between voltage and current","C) Total impedance","D) Resonance frequency"],answer:1},
+      {q:"What is Form Factor of an AC waveform?",options:["A) Ratio of RMS to average value","B) Ratio of peak to RMS value","C) Cosine of phase angle","D) Time period"],answer:0},
+      {q:"What is the power factor equation for an RLC series circuit?",options:["A) cosθ = R / Z","B) cosθ = Z / R","C) cosθ = XL / XC","D) cosθ = XC / XL"],answer:0},
+      {q:"What is Phase difference in AC?",options:["A) Maximum voltage difference","B) Angular difference between two sinusoidal waveforms","C) Time period difference","D) Amplitude difference"],answer:1},
+      {q:"What is the RMS value of AC?",options:["A) Maximum value of AC","B) Average value over a cycle","C) Effective value equivalent to DC power","D) Peak inverse value"],answer:2},
+      {q:"What is the relationship between Irms and Imax?",options:["A) Irms = Imax","B) Irms = Imax/√2","C) Irms = Imax × √2","D) Irms = Imax/2"],answer:1},
+      {q:"What is resonance in an RLC circuit?",options:["A) When resistance equals reactance","B) When inductive reactance equals capacitive reactance","C) When voltage equals current","D) When power factor is zero"],answer:1},
+      {q:"What is the resonance frequency of an RLC series circuit?",options:["A) fr = 1 / (2πLC)","B) fr = 1 / (2π√(LC))","C) fr = 2π√(LC)","D) fr = 1 / (2πL)"],answer:1},
+      {q:"What is the Q Factor of a coil?",options:["A) Ratio of resistance to reactance","B) Ratio of inductive reactance to resistance","C) Power factor of the coil","D) Impedance of the coil"],answer:1},
+      {q:"What is the Power factor of a coil?",options:["A) Sine of phase angle","B) Cosine of phase angle","C) Tangent of phase angle","D) Ratio of voltage to current"],answer:1},
+      {q:"What is the impedance of a series RLC circuit?",options:["A) Z = R + XL - XC","B) Z = √(R² + (XL - XC)²)","C) Z = R + XL + XC","D) Z = R² + XL²"],answer:1},
+      {q:"In an RL circuit, what is the phase relationship?",options:["A) Voltage lags current","B) Voltage leads current","C) Voltage and current are in phase","D) Current leads voltage by 180°"],answer:1},
+      {q:"What is a bilateral circuit?",options:["A) Allows current in one direction only","B) Allows current in both directions with same characteristics","C) Has no resistance","D) Is a non-linear circuit"],answer:1},
+      {q:"What is the power in a pure resistive AC circuit?",options:["A) P = VI sinθ","B) P = VI cosθ","C) P = VI","D) P = V²/R"],answer:1},
+      {q:"What is the importance of Q point in transistor biasing?",options:["A) Sets the maximum power","B) Ensures proper amplification","C) Reduces resistance","D) Increases frequency"],answer:1},
+      {q:"What does Kirchhoff’s Current Law (KCL) state?",options:["A) Sum of voltages in a loop is zero","B) Sum of currents entering a junction equals sum leaving","C) Voltage equals current times resistance","D) Power is conserved"],answer:1},
+      {q:"What does Kirchhoff’s Voltage Law (KVL) state?",options:["A) Sum of currents in a loop is zero","B) Sum of voltages in a closed loop is zero","C) Current equals voltage divided by resistance","D) Energy is conserved"],answer:1},
+      {q:"What is Thevenin’s theorem?",options:["A) Replaces a network with a current source","B) Replaces a network with a voltage source and resistance","C) States total current is sum of individual currents","D) Applies only to non-linear circuits"],answer:1},
+      {q:"What does the Thevenin equivalent circuit consist of?",options:["A) Current source and resistance","B) Voltage source and resistance in series","C) Voltage source only","D) Resistance only"],answer:1},
+      {q:"What is the Superposition theorem?",options:["A) Total current is sum of currents from each source","B) Replaces network with a single resistor","C) Applies to non-linear circuits","D) States voltage is conserved"],answer:0},
+      {q:"What is Norton’s theorem?",options:["A) Replaces network with a voltage source","B) Replaces network with a current source and resistance","C) States power is conserved","D) Applies only to AC circuits"],answer:1},
+      {q:"What does the Norton equivalent circuit consist of?",options:["A) Voltage source in series","B) Current source in parallel with resistance","C) Resistance only","D) Voltage source only"],answer:1},
+      {q:"What is the difference between Conductor, Semiconductor, and Insulator?",options:["A) All have same resistance","B) Conductor: low, Semiconductor: intermediate, Insulator: high resistance","C) Conductor: high, Insulator: low resistance","D) All are insulators"],answer:1},
+      {q:"What are the types of semiconductors?",options:["A) Conductive and non-conductive","B) Intrinsic and Extrinsic","C) P-type only","D) N-type only"],answer:1},
+      {q:"What is an Intrinsic semiconductor?",options:["A) Doped with impurities","B) Pure with equal electrons and holes","C) Has high resistance","D) Conducts in one direction"],answer:1},
+      {q:"What is an Extrinsic semiconductor?",options:["A) Pure semiconductor","B) Doped to increase conductivity","C) Has no charge carriers","D) Is an insulator"],answer:1},
+      {q:"What is the effect of temperature on a semiconductor?",options:["A) Resistance increases","B) Resistance decreases","C) No effect","D) Conductivity decreases"],answer:1},
+      {q:"What is a PN Junction?",options:["A) Two conductors joined","B) P-type and N-type semiconductors joined","C) Insulator-semiconductor junction","D) Two insulators joined"],answer:1},
+      {q:"What is a Photodiode?",options:["A) Voltage regulator","B) Light-sensitive diode generating current","C) High-power diode","D) Negative resistance diode"],answer:1},
+      {q:"What is a Tunnel diode?",options:["A) Light-sensitive diode","B) Highly doped diode with negative resistance","C) High-voltage diode","D) Standard rectifier diode"],answer:1},
+      {q:"What is Breakdown Voltage?",options:["A) Minimum forward voltage","B) Maximum reverse voltage before conduction","C) Maximum forward voltage","D) Operating voltage"],answer:1},
+      {q:"What is Knee voltage or Cut-in voltage?",options:["A) Maximum reverse voltage","B) Minimum forward voltage for conduction","C) Maximum power voltage","D) Zero voltage"],answer:1},
+      {q:"What is Peak Inverse Voltage?",options:["A) Maximum forward voltage","B) Maximum reverse voltage a diode can withstand","C) Average voltage","D) RMS voltage"],answer:1},
+      {q:"What is the maximum power rating of a diode?",options:["A) Maximum voltage it can handle","B) Maximum power it can dissipate safely","C) Maximum current","D) Minimum power"],answer:1},
+      {q:"What is a P-type extrinsic semiconductor?",options:["A) Doped with pentavalent impurities","B) Doped with trivalent impurities","C) Pure semiconductor","D) Insulator"],answer:1},
+      {q:"What is an N-type extrinsic semiconductor?",options:["A) Doped with trivalent impurities","B) Doped with pentavalent impurities","C) Pure semiconductor","D) Insulator"],answer:1},
+      {q:"What is the effect of forward bias on a PN junction?",options:["A) Increases barrier potential","B) Decreases barrier potential, allows current","C) No effect","D) Stops current"],answer:1},
+      {q:"What is the effect of reverse bias on a PN junction?",options:["A) Decreases barrier potential","B) Increases barrier potential, minimal current","C) Allows high current","D) No effect"],answer:1},
+      {q:"How does the depletion layer form in a PN junction?",options:["A) Due to external voltage","B) Due to diffusion of carriers creating immobile ions","C) Due to high temperature","D) Due to doping"],answer:1},
+      {q:"What is doping and why is it essential?",options:["A) Adding conductors, increases resistance","B) Adding impurities, increases conductivity","C) Removing impurities, decreases conductivity","D) Adding insulators"],answer:1}
+    ];
+
+    const quizForm = document.getElementById("quizForm");
+    const resultSection = document.getElementById("resultSection");
+    const timerDisplay = document.getElementById("timer");
+    const subjectSelection = document.getElementById("subjectSelection");
+    const quizContent = document.getElementById("quizContent");
+    let timer;
+    let timeLeft;
+    let quizSubmitted = false;
+    let currentQuestions = [];
+    let currentSubject = "";
+
+    function startTimer(duration) {
+      clearInterval(timer);
+      timeLeft = duration;
+      timer = setInterval(() => {
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          submitQuiz();
+          timerDisplay.textContent = "Time's Up!";
+        } else {
+          const minutes = Math.floor(timeLeft / 60);
+          const seconds = timeLeft % 60;
+          timerDisplay.textContent = `Time Remaining: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+          timeLeft--;
+        }
+      }, 1000);
+    }
+
+    function loadQuiz() {
+      quizForm.innerHTML = "";
+      currentQuestions.forEach((item, index) => {
+        const qDiv = document.createElement("div");
+        qDiv.className = "question";
+        qDiv.innerHTML = `<h3>Q${index + 1}. ${item.q}</h3>`;
+        const optDiv = document.createElement("div");
+        optDiv.className = "options";
+        item.options.forEach((opt, i) => {
+          optDiv.innerHTML += `<label><input type='radio' name='q${index}' value='${i}' onclick='lockAnswer(this)'> ${opt}</label>`;
+        });
+        qDiv.appendChild(optDiv);
+        quizForm.appendChild(qDiv);
+      });
+      resultSection.style.display = "none";
+      quizSubmitted = false;
+      document.querySelector(".btn-primary").style.display = "inline-block";
+      document.querySelector(".btn-secondary").style.display = "inline-block";
+      startTimer(currentSubject === "SPL" ? 15 * 60 : 13 * 60);
+      console.log(`${currentSubject} Quiz loaded, result section hidden`);
+    }
+
+    function startQuiz(subject) {
+      currentSubject = subject;
+      currentQuestions = subject === "SPL" ? splQuestions : eecQuestions;
+      subjectSelection.style.display = "none";
+      quizContent.style.display = "block";
+      document.querySelector("h1").textContent = `${subject} Quiz`;
+      loadQuiz();
+    }
+
+    function lockAnswer(radio) {
+      if (quizSubmitted) return;
+      const name = radio.name;
+      const radios = document.getElementsByName(name);
+      radios.forEach(r => {
+        if (r !== radio) {
+          r.disabled = true;
+        }
+      });
+    }
+
+    function disableQuiz() {
+      const radios = document.querySelectorAll("input[type='radio']");
+      radios.forEach(radio => {
+        radio.disabled = true;
+      });
+      document.querySelector(".btn-primary").style.display = "none";
+      document.querySelector(".btn-secondary").style.display = "none";
+    }
+
+    function submitQuiz() {
+      if (quizSubmitted) return;
+      quizSubmitted = true;
+      clearInterval(timer);
+      let score = 0;
+      currentQuestions.forEach((item, index) => {
+        const selected = document.querySelector(`input[name='q${index}']:checked`);
+        const qDiv = document.getElementsByClassName("question")[index];
+        if (selected) {
+          if (parseInt(selected.value) === item.answer) {
+            score++;
+            selected.parentElement.classList.add("correct");
+          } else {
+            selected.parentElement.classList.add("wrong");
+            const correctLabel = qDiv.querySelectorAll("label")[item.answer];
+            correctLabel.classList.add("correct");
+          }
+        } else {
+          const correctLabel = qDiv.querySelectorAll("label")[item.answer];
+          correctLabel.classList.add("correct");
+        }
+      });
+      const percentage = Math.round((score / currentQuestions.length) * 100);
+      document.getElementById("resultText").textContent = `You scored ${score} out of ${currentQuestions.length} (${percentage}%)`;
+      
+      let feedback = "";
+      if (percentage >= 90) {
+        feedback = "Excellent work! You have a strong grasp of the material.";
+      } else if (percentage >= 70) {
+        feedback = "Good job! You're on the right track, but there's room for improvement.";
+      } else if (percentage >= 50) {
+        feedback = "Fair effort. Consider reviewing the material to strengthen your understanding.";
+      } else {
+        feedback = "Oh no! It looks like you barely studied this year. Hit the books hard and try again!";
+      }
+      document.getElementById("feedbackText").textContent = feedback;
+      
+      resultSection.style.display = "block";
+      disableQuiz();
+      console.log(`${currentSubject} Quiz submitted, result section displayed with Retake Test button`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetQuiz() {
+      if (quizSubmitted) return;
+      loadQuiz();
+    }
+
+    function retakeTest() {
+      subjectSelection.style.display = "block";
+      quizContent.style.display = "none";
+      document.querySelector("h1").textContent = "Quiz Application";
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
